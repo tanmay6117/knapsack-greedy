@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fractional Knapsack</title>
+</head>
+
+<body>
+
+<h2>Fractional Knapsack Solver</h2>
+
+<label>Capacity:</label>
+<input type="number" id="capacity">
+<br><br>
+
+<h3>Items</h3>
+
+<table border="1" id="itemsTable">
+    <tr>
+        <th>Weight</th>
+        <th>Profit</th>
+        <th>Remove</th>
+    </tr>
+</table>
+
+<br>
+
+<button onclick="addRow()">Add Item</button>
+<button onclick="fillExample()">Example</button>
+<button onclick="solve()">Solve</button>
+
+<h3>Output:</h3>
+<div id="output"></div>
+
+<script>
+function addRow() {
+    let table = document.getElementById("itemsTable");
+    let row = table.insertRow();
+
+    row.innerHTML = `
+        <td><input type="number" class="weight"></td>
+        <td><input type="number" class="profit"></td>
+        <td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+    `;
+}
+
+function fillExample() {
+    document.getElementById("capacity").value = 50;
+
+    let table = document.getElementById("itemsTable");
+    table.innerHTML = `
+        <tr>
+            <th>Weight</th>
+            <th>Profit</th>
+            <th>Remove</th>
+        </tr>
+    `;
+
+    let data = [
+        {w:10, p:60},
+        {w:20, p:100},
+        {w:30, p:120}
+    ];
+
+    data.forEach(d => {
+        let row = table.insertRow();
+        row.innerHTML = `
+            <td><input type="number" value="${d.w}" class="weight"></td>
+            <td><input type="number" value="${d.p}" class="profit"></td>
+            <td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+        `;
+    });
+}
+
+function solve() {
+    let capacity = parseFloat(document.getElementById("capacity").value);
+    let weights = document.querySelectorAll(".weight");
+    let profits = document.querySelectorAll(".profit");
+
+    let items = [];
+
+    for (let i = 0; i < weights.length; i++) {
+        let w = parseFloat(weights[i].value);
+        let p = parseFloat(profits[i].value);
+
+        if (!isNaN(w) && !isNaN(p)) {
+            items.push({weight: w, profit: p, ratio: p / w});
+        }
+    }
+
+    // Sort by profit/weight ratio
+    items.sort((a, b) => b.ratio - a.ratio);
+
+    let totalProfit = 0;
+    let remaining = capacity;
+    let result = "";
+
+    for (let item of items) {
+        if (remaining >= item.weight) {
+            totalProfit += item.profit;
+            remaining -= item.weight;
+            result += `Take full item (W=${item.weight}, P=${item.profit})<br>`;
+        } else {
+            let fraction = remaining / item.weight;
+            totalProfit += item.profit * fraction;
+            result += `Take ${fraction.toFixed(2)} fraction of item (W=${item.weight})<br>`;
+            break;
+        }
+    }
+
+    document.getElementById("output").innerHTML =
+        result + "<br><b>Total Profit: " + totalProfit.toFixed(2) + "</b>";
+}
+</script>
+
+</body>
+</html>
